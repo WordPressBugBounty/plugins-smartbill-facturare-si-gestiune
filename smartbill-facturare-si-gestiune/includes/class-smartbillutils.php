@@ -159,18 +159,31 @@ class SmartBillUtils {
 			}
 
 			foreach ( $order->get_data()['coupon_lines'] as $coupon_line ) {
-				$coupon = new WC_Coupon( $coupon_line->get_code() );
+				$coupon = json_decode($coupon_line->get_meta( 'coupon_info', true ),true);
+
+				$coupon_data = new WC_Coupon( $coupon_line->get_code() );
 				if(!empty($coupon)){
-					switch ($coupon->get_discount_type()) {
+					$discount_amount = $coupon[3] ?? 0;
+    				$discount_type   = $coupon[2] ?? '';
+				
+					switch ($discount_type) {
 						case 'percent':
 							// Percentage discount: calculate for each item
-							$coupon_discount_before_tax += $coupon->get_discount_amount($total_before_discount, $order_item, $order );
+							$coupon_discount_before_tax += (float) $order_item->get_subtotal() * ( (float) $discount_amount / 100 );
 							break;
 						case 'fixed_product':
 							$product = $order_item->get_product();
-							if ( $coupon->is_valid_for_product( $product, $order_item ) ) {
-								$coupon_discount_before_tax += $coupon->get_discount_amount($total_before_discount, $order_item, $order );
+							if ( $product && $coupon_data->is_valid_for_product( $product, $order_item ) ) {
+								
+								if ( $quantity > 0 ) {
+									$item_price = (float) $order_item->get_subtotal() /  $quantity;
+
+									// Fixed discount per product, capped at product price.
+									$discount_per_item = min($discount_amount,$item_price);
+									$coupon_discount_before_tax += $discount_per_item *  $quantity;
+								}
 							}
+
 							break;
 						default:
 							$items_quatity = ($order->get_item_count()-$free_items_count);
@@ -188,7 +201,7 @@ class SmartBillUtils {
 			$coupon_discount_before_tax-=$compound_discount;
 		}
 
-		$automatic_discount_before_tax = number_format($total_discount_before_tax - $coupon_discount_before_tax,2);
+		$automatic_discount_before_tax = $total_discount_before_tax - $coupon_discount_before_tax;
 
 		// skip discount if 0
 		if(0 == $automatic_discount_before_tax || 0 == $total_discount_before_tax){

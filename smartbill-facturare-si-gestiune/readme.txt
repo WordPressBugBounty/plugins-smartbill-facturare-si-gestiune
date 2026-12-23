@@ -1,7 +1,7 @@
 === SmartBill Facturare si Gestiune ===
 Requires at least: 4.7.0
 Tested up to: 7.2
-Stable tag: 3.5.4
+Stable tag: 3.5.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +54,11 @@ Dupa prima configurare a modulului recomandam activarea optiunii “Emite ciorna
 Te rugam sa ne contactezi la plugins@smartbill.ro.
 
 == Changelog ==
+
+= 3.5.6 =
+* Fix - Discountul de pe factura se calculeaza dupa cuponul salvat in comanda, chiar daca acel cupon a fost modificat sau sters ulterior din magazin
+* Fix - Corectie la calculul discountului total
+* Add - Compatibilitate cu WooCommerce 11.4.1
 
 = 3.5.4 =
 * Fix - Descarcarea istoricului de sincronizare manuala a stocurilor nu mai lasa fisiere in folderul uploads
